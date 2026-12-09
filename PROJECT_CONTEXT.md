@@ -1,5 +1,19 @@
 # Campus Hub — contexto del proyecto
 
+## Avance académico real: implementación parcial
+
+El modo real incorpora una vista de inscripciones, historial de calificaciones y horarios del estudiante usando identidad de sesión, y consultas docentes de grupos/inscritos, calificaciones y asistencia por fecha. El backend incorpora sesión fechada y asistencia por inscripción con reglas de propiedad y RBAC. La lista docente muestra IDs porque aún falta un contrato autorizado que entregue nombres; la administración académica real todavía no está conectada. Los otros módulos demo siguen identificados como tales. Las pruebas automatizadas usan repositorios simulados; no se han probado MongoDB, gateway, Neo4j ni Azure para estas operaciones.
+
+## Fase 3: identidad y perfil académico real
+
+Con `VITE_DATA_MODE=real` y `VITE_API_URL` configurada, el acceso visual usa `login`, la identidad de `AuthPayload`, los permisos de coordinador de `misPermisos`, y `logout`; la sesión permanece solo en memoria y expira según el token. El perfil del estudiante consulta `perfilAcademico` con el ID de la sesión y `carreras` para mostrar el nombre. Se muestran carga, perfil inexistente y error. Las demás secciones continúan como demostración, identificadas como tales; el registro real aún no se conecta. En modo demo se conserva el acceso existente. No se ha probado contra el gateway real ni en navegador; las pruebas usan respuestas simuladas. Ver `INTEGRATION_ARCHITECTURE.md`.
+
+## Fase 3: infraestructura inicial de integración
+
+Se agregó una base independiente en `src/services/` para transporte GraphQL, errores, repositorio de autenticación, sesión real en memoria, adaptación de usuario, normalización de roles/permisos y selección explícita demo/real. `VITE_DATA_MODE` admite `demo` (predeterminado) o `real`; `VITE_API_URL` es necesaria al crear la integración real. Los permisos de coordinador se consultan con `misPermisos`, sin inferirlos del rol. No se implementó refresh. La sesión se invalida al vencer o ante rechazo de autenticación; el backend valida la firma y la sesión.
+
+Esta infraestructura aún no está conectada a componentes: seleccionar modo real no sustituye el login ni los datos demo, y no se conectó Académico. `api.js` conserva la interfaz legada y delega el transporte; sigue usando su lectura anterior de `localStorage`, independiente de la nueva sesión en memoria. Ver `INTEGRATION_ARCHITECTURE.md` para archivos, configuración, pruebas y límites. Ejecutar `node --test src/services/integration.test.js`; las pruebas simulan el backend y no sustituyen pruebas con gateway real.
+
 Memoria técnica de referencia. Actualizar este documento cuando se comprueben contratos, cambien decisiones o avance la implementación. Estado revisado el 7 de diciembre de 2026 a partir del frontend y de las decisiones compartidas en el proyecto.
 
 ## 1. Producto y visión
