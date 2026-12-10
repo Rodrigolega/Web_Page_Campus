@@ -3,7 +3,7 @@ import { useDemo } from "../data/DemoContext";
 import { dinero, navegarTienda, prepararLineas } from "../data/shopDemo";
 import { CategoryFilters, SectionHeader } from "./PublicComponents";
 
-function ProductImage({ producto }) {
+export function ProductImage({ producto }) {
   const [fallo, setFallo] = useState(false);
   return producto.imagen && !fallo ? <img className="shop-image" src={producto.imagen} alt={producto.nombre} onError={() => setFallo(true)} /> : <div className="shop-image shop-placeholder" role="img" aria-label={`Imagen no disponible: ${producto.nombre}`}><span>CH</span><small>Imagen por incorporar</small></div>;
 }

@@ -3,7 +3,6 @@ export const ROLES = {
   PROFESOR: "profesor",
   ENTRENADOR: "entrenador",
   COORDINADOR: "coordinador",
-  BECARIO: "becario",
   ADMIN: "admin",
 };
 
@@ -27,7 +26,6 @@ export const rolesDemo = [
   { id: ROLES.PROFESOR, etiqueta: "Profesor" },
   { id: ROLES.ENTRENADOR, etiqueta: "Entrenador" },
   { id: ROLES.COORDINADOR, etiqueta: "Coordinador" },
-  { id: ROLES.BECARIO, etiqueta: "Responsable de becas" },
   { id: ROLES.ADMIN, etiqueta: "Administrador" },
 ];
 
@@ -36,8 +34,7 @@ export const permisosPorRol = {
   [ROLES.PROFESOR]: ["perfil", "docencia"],
   [ROLES.ENTRENADOR]: ["perfil", "entrenamiento"],
   [ROLES.COORDINADOR]: ["perfil", "gestion-eventos"],
-  [ROLES.BECARIO]: ["perfil", "gestion-becas"],
-  [ROLES.ADMIN]: ["perfil", "administracion"],
+  [ROLES.ADMIN]: ["perfil", "administracion", "gestion-becas"],
 };
 
 export const navegacionPorRol = {
@@ -45,8 +42,7 @@ export const navegacionPorRol = {
   [ROLES.PROFESOR]: [{ id: "perfil", etiqueta: "Mi perfil" }, { id: "docencia", etiqueta: "Mis grupos" }],
   [ROLES.ENTRENADOR]: [{ id: "perfil", etiqueta: "Mi perfil" }, { id: "entrenamiento", etiqueta: "Mis equipos" }],
   [ROLES.COORDINADOR]: [{ id: "perfil", etiqueta: "Mi perfil" }, { id: "gestion-eventos", etiqueta: "Gestión de eventos" }],
-  [ROLES.BECARIO]: [{ id: "perfil", etiqueta: "Mi perfil" }, { id: "gestion-becas", etiqueta: "Gestión de becas" }],
-  [ROLES.ADMIN]: [{ id: "perfil", etiqueta: "Mi perfil" }, { id: "administracion", etiqueta: "Administración" }],
+  [ROLES.ADMIN]: [{ id: "perfil", etiqueta: "Mi perfil" }, { id: "administracion", etiqueta: "Administración" }, { id: "gestion-becas", etiqueta: "Gestión de becas" }],
 };
 
 export function etiquetaRol(rol) {

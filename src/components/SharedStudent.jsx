@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDemo } from "../data/DemoContext";
-import { cambiarInscripcion, registrarHoras, validarHoras, rechazarHoras, actividadesBecarias } from "../data/opportunitiesDemo";
+import { cambiarInscripcion, validarHoras, rechazarHoras, actividadesBecarias } from "../data/opportunitiesDemo";
 import { MatchList } from "./Sports";
 import { equiposEstudiante, partidosEquipo, partidoPublico, torneosEquipo, torneoPublico } from "../data/sportsAdmin";
 import { eventoPublicoVigente } from "../data/eventTime";
@@ -27,20 +27,12 @@ export function SharedScholarships() {
   const { estudiantes, horas, setHoras, eventos, setEventos } = useDemo();
   const [estudianteId, setEstudianteId] = useState("");
   const [eventoId, setEventoId] = useState("");
-  const [semestre, setSemestre] = useState("Semestre 1");
-  const [cantidad, setCantidad] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [historialEstudiante, setHistorialEstudiante] = useState(""); const [historialEvento, setHistorialEvento] = useState(""); const [historialSemestre, setHistorialSemestre] = useState("");
   const actividades = actividadesBecarias(eventos);
   const evento = actividades.find((e) => e.id === eventoId);
   const participantes = evento?.asistentes || [];
-  const seleccionado = participantes.find((a) => a.estudianteId === estudianteId && a.estado !== "Cancelada");
   const historial = horas.filter((h) => (!historialEstudiante || h.estudianteId === historialEstudiante) && (!historialEvento || h.eventoId === historialEvento) && (!historialSemestre || h.semestre === historialSemestre));
-  function registrar(e) {
-    e.preventDefault();
-    try { setHoras(registrarHoras(horas, eventos, { id: `hora-${Date.now()}-${Math.random().toString(36).slice(2)}`, estudianteId, eventoId, semestre, cantidad: Number(cantidad), responsableId: "becario-demo" })); setCantidad(""); setMensaje("Horas pendientes registradas en memoria demostrativa."); }
-    catch (error) { setMensaje(error.message); }
-  }
   function decidir(id, aceptar) {
     try { setHoras(aceptar ? validarHoras(horas, eventos, id) : rechazarHoras(horas, id)); setMensaje(aceptar ? "Horas validadas en memoria demostrativa." : "Horas rechazadas en memoria demostrativa."); }
     catch (error) { setMensaje(error.message); }
@@ -53,7 +45,7 @@ export function SharedScholarships() {
     <label>Actividad elegible <select className="form-select" value={eventoId} onChange={(e) => { setEventoId(e.target.value); setEstudianteId(""); setMensaje(""); }}><option value="">Todas las actividades</option>{actividades.map((e) => <option key={e.id} value={e.id}>{e.nombre} · {e.horasOfrecidas} horas</option>)}</select></label>
     {!actividades.length && <p>No hay actividades elegibles.</p>}
     {evento && <><h3>Estudiantes inscritos · {evento.nombre}</h3>{participantes.length ? participantes.map((a) => <div className="demo-form" key={a.id}><strong>{estudiantes.find((e) => e.id === a.estudianteId)?.nombre || a.nombre}</strong><span>Inscripción: {a.estado} · Asistencia: {a.asistio ? "Confirmada" : "Sin confirmar"}</span><label><input type="checkbox" checked={Boolean(a.asistio)} disabled={a.estado === "Cancelada"} onChange={(e) => asistencia(a, e.target.checked)} /> Confirmar asistencia</label><button type="button" className="secondary-button" disabled={a.estado === "Cancelada" || !a.asistio} onClick={() => { setEstudianteId(a.estudianteId); setMensaje(""); }}>Seleccionar participación</button></div>) : <p>Sin estudiantes inscritos.</p>}</>}
-    <form className="demo-form" onSubmit={registrar}><h3>Registrar horas</h3><p>Selecciona una actividad y una participación con asistencia confirmada.</p><label>Estudiante <select required value={estudianteId} onChange={(e) => setEstudianteId(e.target.value)}><option value="">Selecciona una participación</option>{participantes.filter((a) => a.estado !== "Cancelada" && a.asistio).map((a) => <option key={a.id} value={a.estudianteId}>{estudiantes.find((e) => e.id === a.estudianteId)?.nombre || a.nombre}</option>)}</select></label><label>Semestre <input required value={semestre} onChange={(e) => setSemestre(e.target.value)} /></label><label>Horas <input type="number" min="0.1" max={evento?.horasOfrecidas || undefined} step="0.1" required value={cantidad} onChange={(e) => setCantidad(e.target.value)} /></label><button className="secondary-button" disabled={!evento || !seleccionado?.asistio}>Registrar horas pendientes</button></form>
+    <p>El registro de horas está temporalmente deshabilitado.</p>
     <h3>Historial de horas</h3><div className="filter-row"><label>Estudiante<select value={historialEstudiante} onChange={(e) => setHistorialEstudiante(e.target.value)}><option value="">Todos</option>{estudiantes.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></label><label>Actividad<select value={historialEvento} onChange={(e) => setHistorialEvento(e.target.value)}><option value="">Todas</option>{eventos.filter((e) => horas.some((h) => h.eventoId === e.id)).map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}</select></label><label>Semestre<select value={historialSemestre} onChange={(e) => setHistorialSemestre(e.target.value)}><option value="">Todos</option>{[...new Set(horas.map((h) => h.semestre))].map((sem) => <option key={sem} value={sem}>{sem}</option>)}</select></label></div>{historial.length ? historial.map((h) => <div className="demo-form" key={h.id}><span>{estudiantes.find((e) => e.id === h.estudianteId)?.nombre || h.estudianteId} · {eventos.find((e) => e.id === h.eventoId)?.nombre || "Histórico"} · {h.semestre} · {h.horas} horas · {h.estado || "validada"}</span>{h.estado === "pendiente" && <><button type="button" className="secondary-button" onClick={() => decidir(h.id, true)}>Validar horas</button><button type="button" className="secondary-button" onClick={() => decidir(h.id, false)}>Rechazar horas</button></>}</div>) : <p>Sin registros para esta selección.</p>}
     <p>Total validado en la selección: {historial.filter((h) => !h.estado || h.estado === "validada").reduce((s, h) => s + h.horas, 0)} horas</p>{mensaje && <p role="status">{mensaje}</p>}
   </section>;
